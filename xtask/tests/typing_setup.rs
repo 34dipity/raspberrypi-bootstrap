@@ -32,7 +32,18 @@ fn profile_installs_the_unit_and_a_private_data_directory() {
     {
         assert!(line.contains("mise.typing.toml"), "{line}");
     }
-    assert!(source("image/layer/tailscale-development.yaml").contains("/../mise.typing.toml"));
+    let layer = source("image/layer/tailscale-development.yaml");
+    let install = layer
+        .lines()
+        .find(|line| line.contains("/../mise.humidity.toml"))
+        .unwrap();
+    for argument in ["mise.humidity.toml", "mise.typing.toml", "repository.toml"] {
+        let quoted = format!("\"${{IGconf_access_source}}/../{argument}\"");
+        assert!(
+            install.split_whitespace().any(|word| word == quoted),
+            "{argument} is not a separate argument"
+        );
+    }
 }
 
 #[test]
