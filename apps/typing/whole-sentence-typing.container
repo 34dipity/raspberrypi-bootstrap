@@ -19,7 +19,7 @@ HealthInterval=disable
 [Service]
 Restart=on-failure
 RestartSec=5
-MemoryMax=64M
+MemoryMax=128M
 TasksMax=64
 
 [Install]
