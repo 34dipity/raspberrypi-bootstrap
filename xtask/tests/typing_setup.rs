@@ -11,6 +11,31 @@ fn source(path: &str) -> String {
 }
 
 #[test]
+fn profile_installs_the_unit_and_a_private_data_directory() {
+    let profile = source("mise.typing.toml");
+    assert!(profile.contains(
+        "[bootstrap.directories.\"/var/lib/apps/whole-sentence-typing\"]\nos = \"linux\"\nowner = \"apps\"\ngroup = \"apps\"\nmode = \"0700\""
+    ));
+    assert!(profile.contains(
+        "[bootstrap.files.\"/var/lib/apps/.config/containers/systemd/whole-sentence-typing.container\"]\nos = \"linux\"\nsource = \"apps/typing/whole-sentence-typing.container\"\nowner = \"apps\"\ngroup = \"apps\"\nmode = \"0644\""
+    ));
+    let commands = source("justfile");
+    assert!(commands.contains(
+        "typing-plan:\n    MISE_ENV=arm64,apps,typing mise bootstrap --dry-run --only files\n"
+    ));
+    assert!(commands.contains(
+        "typing-apply:\n    MISE_ENV=arm64,apps,typing mise bootstrap --yes --only files\n"
+    ));
+    for line in commands
+        .lines()
+        .filter(|line| line.contains("mise.humidity.toml"))
+    {
+        assert!(line.contains("mise.typing.toml"), "{line}");
+    }
+    assert!(source("image/layer/tailscale-development.yaml").contains("/../mise.typing.toml"));
+}
+
+#[test]
 fn rootless_unit_keeps_records_on_disk_behind_a_loopback_listener() {
     let unit = source("apps/typing/whole-sentence-typing.container");
     for line in [

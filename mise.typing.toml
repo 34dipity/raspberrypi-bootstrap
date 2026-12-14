@@ -1,0 +1,12 @@
+[bootstrap.directories."/var/lib/apps/whole-sentence-typing"]
+os = "linux"
+owner = "apps"
+group = "apps"
+mode = "0700"
+
+[bootstrap.files."/var/lib/apps/.config/containers/systemd/whole-sentence-typing.container"]
+os = "linux"
+source = "apps/typing/whole-sentence-typing.container"
+owner = "apps"
+group = "apps"
+mode = "0644"
