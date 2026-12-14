@@ -1,0 +1,26 @@
+[Unit]
+Description=Whole-sentence typing practice
+
+[Container]
+Image=localhost/whole-sentence-typing:installed
+Pull=never
+ContainerName=whole-sentence-typing
+UserNS=keep-id
+User=%U:%G
+PublishPort=127.0.0.1:8094:8080
+Volume=%h/whole-sentence-typing:/data
+Tmpfs=/tmp:rw,nodev,nosuid,noexec,size=16m
+ReadOnly=true
+DropCapability=all
+NoNewPrivileges=true
+HealthCmd=none
+HealthInterval=disable
+
+[Service]
+Restart=on-failure
+RestartSec=5
+MemoryMax=64M
+TasksMax=64
+
+[Install]
+WantedBy=default.target
