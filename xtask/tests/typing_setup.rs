@@ -47,6 +47,20 @@ fn profile_installs_the_unit_and_a_private_data_directory() {
 }
 
 #[test]
+fn family_https_port_mounts_the_practice_under_its_own_path() {
+    let commands = source("justfile");
+    assert!(commands.contains(
+        "typing-serve:\n    sudo tailscale serve --bg --https=443 --set-path=/typing/ http://127.0.0.1:8094/typing\n"
+    ));
+    assert!(
+        commands.contains(
+            "sites-serve:\n    sudo tailscale serve --bg --https=443 http://127.0.0.1:8080\n"
+        ),
+        "the study player keeps the root"
+    );
+}
+
+#[test]
 fn rootless_unit_keeps_records_on_disk_behind_a_loopback_listener() {
     let unit = source("apps/typing/whole-sentence-typing.container");
     for line in [

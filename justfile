@@ -170,3 +170,6 @@ typing-plan:
 
 typing-apply:
     MISE_ENV=arm64,apps,typing mise bootstrap --yes --only files
+
+typing-serve:
+    sudo tailscale serve --bg --https=443 --set-path=/typing/ http://127.0.0.1:8094/typing

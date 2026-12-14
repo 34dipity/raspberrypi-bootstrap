@@ -2,12 +2,13 @@
 
 The Pi serves the typing practice to family devices over the tailnet.
 The rootless service runs under the `apps` account and keeps every attempt's input events in SQLite on the SD card.
-The [storage decision](adr/write-typing-records-to-persistent-storage.md) and the [route decision](adr/give-the-typing-practice-the-family-https-root.md) explain both choices.
+The [storage decision](adr/write-typing-records-to-persistent-storage.md) and the [route decision](adr/route-the-typing-practice-by-path.md) explain both choices.
 
 ## Install the unit
 
 Apply the [app profile](apps.md) first.
 Preview and install the unit and the data directory from the bootstrap checkout as the administrator.
+The preview also lists any drift in the base and app profiles, because each profile command loads them.
 
 ```sh
 mise x -- just typing-plan
@@ -35,12 +36,17 @@ The service listens on the host at `127.0.0.1:8094`.
 
 ## Route the family address
 
-Add a route for port 443 with target `http://127.0.0.1:8094` to the private host configuration.
-Preview the route with `just host-plan`, apply it with `just host-apply`, and verify it with `just host-check`.
-The plan adds only the root handler, and the other paths on port 443 keep their routes.
-Open the HTTPS address of the Pi on a tailnet device.
-The root redirects to `/typing/`.
+Check `tailscale serve status` first, then mount the practice on the shared HTTPS port as the administrator.
+
+```sh
+mise x -- just typing-serve
+tailscale serve status
+```
+
+The status lists `/typing/` beside the earlier mounts of port 443.
+Open `/typing/` on the Pi's HTTPS name from a tailnet device.
 Tailscale Serve adds the `Tailscale-User-Login` header, and each session records the practitioner's login from it.
+Remove the route with `sudo tailscale serve --https=443 --set-path=/typing/ off`.
 
 ## Upgrade and roll back
 
@@ -55,6 +61,7 @@ systemctl --user start whole-sentence-typing.service
 ```
 
 Open the practice and check an earlier attempt in today's record.
+If the candidate starts but fails that check, roll back before upgrading again, so the previous tag keeps the earlier image.
 The server refuses a database whose schema number differs from its own, so roll back only to an image with the same schema.
 To roll back, stop the service, run `podman tag localhost/whole-sentence-typing:previous localhost/whole-sentence-typing:installed`, and start the service.
 Review untagged images with `podman images --filter dangling=true` before removing them.
@@ -62,11 +69,12 @@ Review untagged images with `podman images --filter dangling=true` before removi
 ## Back up the records
 
 Automatic backup isn't configured.
-Stop the service, so SQLite folds its write-ahead log into the database, and copy the whole directory off the Pi.
+Stop the service, so SQLite folds its write-ahead log into the database, and archive the whole directory under a new name.
+Keep the earlier archives until you copy the new one off the Pi and open it.
 
 ```sh
 systemctl --user stop whole-sentence-typing.service
-tar --create --gzip --file /private/path/typing-records.tar.gz --directory ~ whole-sentence-typing
+tar --create --gzip --file "/private/path/typing-records-$(date +%Y%m%d-%H%M%S).tar.gz" --directory ~ whole-sentence-typing
 systemctl --user start whole-sentence-typing.service
 ```
 

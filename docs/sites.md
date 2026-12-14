@@ -44,7 +44,6 @@ The server has no progress database.
 
 The listener binds to loopback on port `8080`.
 Check existing Tailscale Serve routes before assigning the root path on port `443`.
-The [typing practice](typing.md) holds that root, so give the study player a path route such as `/study/`.
 Run `just sites-serve` to publish the site through the shared HTTPS entry point.
 Keep the chosen hostname in machine-local inventory.
 Each viewing device needs an authorized Tailscale connection.
