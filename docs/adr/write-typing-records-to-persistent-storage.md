@@ -1,6 +1,6 @@
 ---
 date: 2026-12-14
-status: proposed
+status: accepted
 ---
 
 # Write typing records to persistent storage
