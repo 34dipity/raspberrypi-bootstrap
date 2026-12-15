@@ -69,7 +69,13 @@ Review untagged images with `podman images --filter dangling=true` before removi
 ## Back up the records
 
 Automatic backup isn't configured.
-Stop the service, so SQLite folds its write-ahead log into the database, and archive the whole directory under a new name.
+The running service copies the records without a stop.
+Choose `データベースを保存（SQLite）` on `/typing/analysis`, or download `/typing/api/export/database`.
+The service writes a consistent copy into its data directory, streams it, and removes it, so the directory needs free space for one more copy of the database.
+It answers a second export that starts during the first with 409 Conflict.
+Run `sqlite3 -readonly typing-records-DATE.sqlite 'PRAGMA integrity_check'` on the downloaded copy, and keep it after the check reports `ok`.
+
+To keep the whole directory, stop the service, so SQLite folds its write-ahead log into the database, and archive the directory under a new name.
 Keep the earlier archives until you copy the new one off the Pi and open it.
 
 ```sh
@@ -79,3 +85,4 @@ systemctl --user start whole-sentence-typing.service
 ```
 
 To restore, stop the service, replace `~/whole-sentence-typing` with the archive's directory, and start the service.
+To restore from a downloaded copy, stop the service, replace `~/whole-sentence-typing/typing.sqlite` with the copy, remove `typing.sqlite-wal` and `typing.sqlite-shm` beside it, and start the service.
