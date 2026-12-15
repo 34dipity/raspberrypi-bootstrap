@@ -19,6 +19,10 @@ raspberrypi-maintenance apps-restart agent
 App binaries stay in pinned container images.
 Give each persistent app its own data volume and backup contract.
 An app whose data changes every minute keeps it in memory between six-hour checkpoints, as [Pi maintenance](operations.md#journal-and-app-state-in-memory) describes.
+Read `memory.stat` in the unit's cgroup before choosing its `MemoryMax`.
+The first start reads image layers into the page cache, and that cache raises `MemoryPeak`.
+At the limit, the kernel invokes the OOM killer only when it [can't reduce the usage](https://docs.kernel.org/admin-guide/cgroup-v2.html#memory-interface-files), and it can reclaim clean file pages.
+Size the limit from the `anon` peak after a restart, with room for the file pages that the running app reads.
 Keep credentials and destination details outside source control.
 Prepare static builds on the Mac and deploy them through the [site profile](sites.md).
 

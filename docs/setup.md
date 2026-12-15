@@ -213,6 +213,8 @@ Confirm that a local-network login without an authorized key fails.
 
 Run the repository check on a development machine with mise installed.
 The check command installs its pinned validation tools through the optional `checks` profile.
+The portal check drives headless Chrome through ChromeDriver.
+Install a ChromeDriver with the same major version as the local Chrome, and put it on `PATH` or name it in `CHROMEDRIVER`.
 
 ```sh
 mise install
