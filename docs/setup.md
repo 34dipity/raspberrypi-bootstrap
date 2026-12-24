@@ -92,7 +92,7 @@ The clone includes every deployment profile, verification command, and workflow 
 sudo apt-get update
 sudo apt-get install --yes ca-certificates git
 mkdir -p projects
-git clone https://github.com/P4suta/raspberrypi-bootstrap.git projects/raspberrypi-bootstrap
+git clone https://github.com/34dipity/raspberrypi-bootstrap.git projects/raspberrypi-bootstrap
 cd projects/raspberrypi-bootstrap
 ```
 
@@ -232,7 +232,7 @@ Keep restore and real power-loss exercises separate from normal reboot acceptanc
 
 ## Remote development
 
-The optional [domyjob workflow](https://github.com/P4suta/domyjob/blob/main/skills/domyjob/SKILL.md) runs commands and sends local work to a configured SSH destination.
+The optional [domyjob workflow](https://github.com/34dipity/domyjob/blob/main/skills/domyjob/SKILL.md) runs commands and sends local work to a configured SSH destination.
 Keep SSH connection settings and device addresses in local configuration.
 Run `domyjob doctor` for the selected destination before relying on remote jobs.
 Pass the destination as a command argument instead of adding a private hostname to the repository.
